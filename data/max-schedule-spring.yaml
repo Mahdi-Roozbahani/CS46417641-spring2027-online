@@ -68,7 +68,7 @@
         "Information theory (L5)",
         "Optimization (L6) ",
         "[Jensen Inequality Interactive Visualization](/files/interactive-visualization/jensen_concave_interactive.html)",
-        "[Lagrange Function](/files/interactive-visualization/Lagrange_Barrier_Surface_Studio_v5_CLEAN.html)",
+        "[Lagrange Multiplier Visualization](/files/interactive-visualization/Lagrange_Barrier_Surface_Studio_v5_CLEAN.html)",
         "Toolbox, part 2 (L7)"
       ],
       "Quizzes": [
@@ -173,7 +173,9 @@
     },
     {
       "Week": 10,
-      "InPersonMidtermSections": ["CS-4641-O1"],
+      "InPersonMidtermSections": [
+        "CS-4641-O1"
+      ],
       "Dates": "Mar 15th - Mar 19th",
       "Topics": [
         "Midterm review"
@@ -193,7 +195,8 @@
       "Dates": "Mar 22nd - Mar 26th",
       "Topics": [
         "Linear regression (L15)",
-        "Regularized regression (L16)"
+        "Regularized regression (L16)",
+        "[Ridge and Lasso Regression Visualization](/files/interactive-visualization/GT_Ridge_Lasso_Persistent_Interactive_Studio_v10_NO_HOVER_SPIKES.html)"
       ],
       "Quizzes": [
         "Q9: L15, L16"
@@ -211,7 +214,8 @@
       "Week": 12,
       "Dates": "Mar 29th - Apr 2nd",
       "Topics": [
-        "Logistic regression (L17)"
+        "Logistic regression (L17)",
+        "[ROC/AUC Visualization](/files/interactive-visualization/GT_ROC_Threshold_Explorer_v3_CLASS_SEPARATION_RESTORED.html)"
       ],
       "Quizzes": [
         "Q10: L17"
@@ -229,7 +233,8 @@
       "Dates": "Apr 5th - Apr 9th",
       "Topics": [
         "Practical advice (L18)",
-        "Neural networks (L19)"
+        "Neural networks (L19)",
+        "[Neural Network Depth and Width Visualization](/files/interactive-visualization/GT_Neural_Network_Depth_Width_Explorer_v7_REAL_WORLD_EXAMPLES.html)"
       ],
       "Quizzes": [
         "Q11: L19"

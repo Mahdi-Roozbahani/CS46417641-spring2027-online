@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>GT Neural Network Depth and Width Explorer v7</title>
+<style>
+  :root{
+    --gt-navy:#003057;
+    --gt-navy-2:#0c4b7d;
+    --gt-gold:#B3A369;
+    --gt-buzz:#EAAA00;
+    --bg:#eff4f9;
+    --card:#ffffff;
+    --ink:#17324a;
+    --muted:#667b90;
+    --line:#d7e2ec;
+    --blue:#2f88d4;
+    --blue-soft:#e8f4ff;
+    --gold-soft:#fff5d8;
+    --green:#1d8a63;
+    --shadow:0 14px 34px rgba(0,48,87,.10);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#f8fafc 0%, var(--bg) 100%);
+  }
+  .wrap{max-width:1440px;margin:0 auto;padding:10px}
+  .hero{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(135deg,var(--gt-navy),var(--gt-navy-2));
+    color:#fff;border-radius:24px;padding:14px 16px;box-shadow:var(--shadow)
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .gt-box{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(180deg,#f1d58d,#d7b159);color:#062846;font-size:25px;font-weight:950}
+  h1{margin:0;font-size:clamp(1.28rem,2.25vw,2.15rem);line-height:1.05}
+  .hero-sub{margin-top:4px;color:#dce8f2;font-size:.92rem;line-height:1.38;max-width:860px}
+
+
+  .main-grid{display:grid;grid-template-columns:1.26fr .94fr;gap:14px;margin-top:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
+  .panel-title{margin:0;font-size:1.26rem;font-weight:950;line-height:1.06}
+  .panel-sub{margin:5px 0 0;color:var(--muted);line-height:1.38;font-size:.9rem;max-width:920px}
+  .badge{padding:8px 11px;border-radius:999px;border:1px solid #dcc373;background:#fff9e4;color:#7e6000;font-weight:900;font-size:.78rem;white-space:nowrap}
+  .network-wrap{padding:6px 6px 0;overflow:hidden}
+  #networkSvg,#compareLeftSvg,#compareRightSvg{width:100%;height:auto;display:block}
+  #networkSvg{min-height:390px}
+  .layer-choice-label{padding:10px 16px 0;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:#70859a}.layer-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:7px 16px 0}
+  .layer-tab{border:1px solid var(--line);background:#f7fbff;color:#33526d;border-radius:999px;padding:9px 12px;font-weight:850;cursor:pointer}
+  .layer-tab.active{background:linear-gradient(180deg,#f8e7b7,#ecc36a);border-color:#d8b255;color:#654b00}
+  .detail-wrap{padding:10px 16px 16px}
+  .detail-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdff)}
+  .detail-kicker{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:#70859a;margin-bottom:7px}
+  .detail-title{margin:0;font-size:1.28rem;line-height:1.06}
+  .detail-copy{margin:9px 0 0;color:#60758a;line-height:1.5}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+  .mini{border:1px solid var(--line);border-radius:14px;padding:11px;background:#fcfdff}
+  .mini h4{margin:0 0 6px;font-size:.95rem;color:#244562}
+  .mini p{margin:0;color:#60768b;font-size:.88rem;line-height:1.45}
+  .detector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .detector{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 16px rgba(0,48,87,.04)}
+  .detector-head{padding:9px 10px;border-bottom:1px solid #e6edf4;background:#fbfdff}
+  .detector-name{font-weight:900;color:#1f405c;font-size:.92rem;line-height:1.2}
+  .detector-svg{display:block;width:100%;height:112px;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+  .detector-cap{padding:9px 10px 11px;color:#63798e;line-height:1.34;font-size:.82rem}
+  .layer-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+  .strip-card{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+  .strip-card h3{margin:0 0 6px;font-size:.98rem;color:#244662}
+  .strip-card p{margin:0;color:#5f758a;line-height:1.42;font-size:.86rem}
+
+  .depth-example-panel{margin-top:14px}
+  .depth-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px 16px}
+  .depth-example{border:1px solid var(--line);border-radius:18px;padding:12px;background:linear-gradient(180deg,#fff,#fbfdff)}
+  .depth-example-title{font-size:1.08rem;font-weight:950;color:#244560;margin-bottom:6px}
+  .depth-example svg{display:block;width:100%;height:auto}
+  .depth-example p{margin:9px 0 0;color:#60768b;font-size:.87rem;line-height:1.44}
+  .depth-chain{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:7px;color:#31516e;font-size:.8rem}
+  .depth-chain span{border:1px solid #dce7f1;background:#f7fbff;border-radius:999px;padding:6px 9px;font-weight:800}
+  .depth-chain b{color:#b88900}
+  .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .steps{display:grid;gap:9px;padding:10px 16px 16px}
+  .step{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px}
+  .step-num{width:42px;height:42px;border-radius:12px;background:#eaf4ff;color:#225384;display:grid;place-items:center;font-weight:950}
+  .step strong{display:block;color:#213e59}.step span{display:block;color:#667b90;line-height:1.35;font-size:.86rem}
+  .compare-wrap{padding:10px 16px 16px}
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .compare-card{border:1px solid var(--line);border-radius:18px;padding:12px;background:#fff}
+  .compare-title{font-weight:950;color:#244560;margin:0 0 8px;font-size:1rem}
+  .compare-note{margin-top:8px;color:#61778d;line-height:1.4;font-size:.86rem}
+  .compare-points{margin:10px 0 0;padding-left:18px;color:#60758a;font-size:.86rem;line-height:1.45}
+  .hidden{display:none !important}
+
+  .architecture-panel{margin-top:14px}
+  .architecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:10px 16px 16px}
+  .architecture-card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(180deg,#fff,#fbfdff);overflow:hidden}
+  .architecture-card-head{padding:13px 14px 10px;border-bottom:1px solid #e7eef5;background:#fbfdff}
+  .architecture-name{margin:0;font-size:1.08rem;font-weight:950;color:#22445f}
+  .architecture-tag{display:inline-block;margin-top:6px;padding:6px 9px;border-radius:999px;background:#edf6ff;color:#245782;font-size:.74rem;font-weight:900}
+  .architecture-svg{display:block;width:100%;height:auto;padding:4px 8px 0}
+  .architecture-body{padding:11px 14px 14px}
+  .architecture-section{margin-top:10px}
+  .architecture-section:first-child{margin-top:0}
+  .architecture-section strong{display:block;margin-bottom:4px;color:#294863;font-size:.88rem}
+  .architecture-section p{margin:0;color:#61778c;font-size:.84rem;line-height:1.43}
+  .architecture-section ul{margin:4px 0 0;padding-left:18px;color:#61778c;font-size:.84rem;line-height:1.43}
+  .decision-rule{margin:0 16px 17px;border:1px solid #ddc776;background:linear-gradient(180deg,#fffaf0,#fff6dc);border-radius:17px;padding:13px 15px;color:#5f4a08;line-height:1.48;font-size:.9rem}
+  .decision-rule strong{color:#3b4753}
+
+  @media (max-width:1120px){
+    .main-grid,.bottom-grid,.compare-grid,.depth-example-grid,.architecture-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .wrap{padding:8px}
+    .hero{padding:10px 11px;border-radius:18px}
+    .gt-box{width:42px;height:42px;border-radius:12px;font-size:20px}
+    h1{font-size:1.08rem}
+    .hero-sub{display:none}
+        .main-grid,.bottom-grid{gap:10px;margin-top:10px}
+    .depth-example-panel{margin-top:10px}
+    .panel{border-radius:18px}
+    .panel-head{padding:12px 12px 0}
+    .network-wrap{padding:3px 0 0}
+    #networkSvg{min-height:300px}
+    .detector-grid,.two-col,.layer-strip{grid-template-columns:1fr}
+    .steps,.detail-wrap,.compare-wrap,.depth-example-grid,.architecture-grid{padding-left:12px;padding-right:12px}
+    .layer-choice-label{padding-left:12px}.layer-tabs{padding:7px 12px 0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="brand">
+      <div class="gt-box">GT</div>
+      <div>
+        <h1>Depth vs. Width in a Neural Network</h1>
+        <div class="hero-sub">Depth = how many hidden layers are stacked. Width = how many neurons live inside one hidden layer. Depth changes the <b>level of abstraction</b>. Width changes how many different detectors exist inside that <b>same layer</b>.</div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="main-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Interactive network overview</h2>
+          <p class="panel-sub">Click either hidden layer. Hidden layer 1 detects simple cues; hidden layer 2 combines them into simple shape pieces. Four neurons in each layer illustrate width as several different detectors within the same stage.</p>
+        </div>
+        <div id="overviewBadge" class="badge">2 hidden layers · 4 neurons each</div>
+      </div>
+      <div class="network-wrap">
+        <svg id="networkSvg" viewBox="0 0 1100 500" role="img" aria-label="Interactive neural network architecture diagram"></svg>
+      </div>
+      <div class="layer-strip">
+        <div class="strip-card"><h3>Depth adds stages</h3><p>Layer 1 extracts simple cues. Layer 2 can combine those cues. Layer 3 and beyond can keep composing them into richer structures.</p></div>
+        <div class="strip-card"><h3>Width adds different detectors in one layer</h3><p>Every neuron in the layer receives the previous layer’s outputs, but each neuron can learn a different pattern. These neurons are side by side in the same stage, not additional depth.</p></div>
+        <div class="strip-card"><h3>Core distinction</h3><p id="studentLine">Depth changes the kind of representation. Width changes how many versions of that representation we can learn at once.</p></div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Selected layer duty</h2>
+          <p class="panel-sub">Different neurons in the same hidden layer can specialize in different patterns while remaining at the same level of abstraction.</p>
+        </div>
+      </div>
+      <div class="layer-choice-label">Choose a hidden layer</div>
+      <div id="layerTabs" class="layer-tabs"></div>
+      <div class="detail-wrap">
+        <div class="detail-card">
+          <h3 class="detail-title" id="detailTitle">Hidden layer 1: Basic geometric cues</h3>
+          <p class="detail-copy" id="detailCopy"></p>
+          <div class="two-col">
+            <div class="mini"><h4>What moving from depth 1 to depth 2 means</h4><p id="depthDuty"></p></div>
+            <div class="mini"><h4>What extra width means inside this layer</h4><p id="widthDuty"></p></div>
+          </div>
+          <div id="detectorGrid" class="detector-grid"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel depth-example-panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Depth 1 versus depth 2</h2>
+        <p class="panel-sub">Depth 2 adds a new hidden stage that receives the features learned by depth 1 and combines them.</p>
+      </div>
+      <div class="badge">new stage, not just more neurons</div>
+    </div>
+    <div class="depth-example-grid">
+      <div class="depth-example">
+        <div class="depth-example-title">Depth 1</div>
+        <svg id="depthOneSvg" viewBox="0 0 420 220" role="img" aria-label="A neural network with one hidden layer"></svg>
+        <div class="depth-chain"><span>raw input</span><b>→</b><span>edges and directions</span><b>→</b><span>output</span></div>
+        <p>There is only one hidden transformation stage. The network can learn several simple detectors, but it cannot yet build a second-stage representation from them.</p>
+      </div>
+      <div class="depth-example">
+        <div class="depth-example-title">Depth 2</div>
+        <svg id="depthTwoSvg" viewBox="0 0 420 220" role="img" aria-label="A neural network with two hidden layers"></svg>
+        <div class="depth-chain"><span>raw input</span><b>→</b><span>edges</span><b>→</b><span>corners and shape pieces</span><b>→</b><span>output</span></div>
+        <p>The second hidden layer receives the edge detectors from layer 1 and combines them into more complex patterns. That new composition step is what extra depth adds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Depth hierarchy</h2>
+          <p class="panel-sub">Each new hidden layer can combine the representations produced by the preceding layer.</p>
+        </div>
+        <div class="badge">depth ladder</div>
+      </div>
+      <div id="steps" class="steps"></div>
+    </article>
+
+    <article id="comparePanel" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Shallow &amp; wide vs. deep &amp; narrow</h2>
+          <p class="panel-sub">These two architectures emphasize different capacities: many detectors in one stage versus several stages of composition.</p>
+        </div>
+        <div class="badge">two contrasting examples</div>
+      </div>
+      <div class="compare-wrap">
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3 class="compare-title">Shallow &amp; wide</h3>
+            <svg id="compareLeftSvg" viewBox="0 0 420 220" role="img" aria-label="Shallow and wide network"></svg>
+            <ul class="compare-points">
+              <li>One or two hidden layers</li>
+              <li>Many neurons in each layer</li>
+              <li>Many patterns learned at the same stage</li>
+              <li>Fewer steps for building complex features</li>
+            </ul>
+          </div>
+          <div class="compare-card">
+            <h3 class="compare-title">Deep &amp; narrow</h3>
+            <svg id="compareRightSvg" viewBox="0 0 420 220" role="img" aria-label="Deep and narrow network"></svg>
+            <ul class="compare-points">
+              <li>More hidden layers</li>
+              <li>Fewer neurons per layer</li>
+              <li>Each layer builds on the previous layer</li>
+              <li>More processing steps, fewer patterns per step</li>
+            </ul>
+          </div>
+        </div>
+        <div class="compare-note"><b>Shallow and wide</b> learns many patterns in a small number of steps. <b>Deep and narrow</b> uses more steps, with fewer neurons in each step.</div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Core explanation</h2>
+          <p class="panel-sub">Three concise statements.</p>
+        </div>
+        <div class="badge">summary</div>
+      </div>
+      <div class="steps" style="padding-top:10px">
+        <div class="step"><div class="step-num">1</div><div><strong>First hidden layer.</strong><span id="script1">Layer 1 learns simple local cues such as edges, directions, or blobs.</span></div></div>
+        <div class="step"><div class="step-num">2</div><div><strong>Depth.</strong><span id="script2">When we add a second hidden layer, it can combine the first layer’s outputs into corners and simple shapes.</span></div></div>
+        <div class="step"><div class="step-num">3</div><div><strong>Width.</strong><span id="script3">Within the same hidden layer, width means more detectors at the same complexity level.</span></div></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel architecture-panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">When to use each network shape</h2>
+        <p class="panel-sub">Three simple examples. The final choice should still be checked on validation data.</p>
+      </div>
+      <div class="badge">real-world examples</div>
+    </div>
+
+    <div class="architecture-grid">
+      <article class="architecture-card">
+        <div class="architecture-card-head">
+          <h3 class="architecture-name">Shallow network</h3>
+          <span class="architecture-tag">few layers</span>
+        </div>
+        <svg id="archShallowSvg" class="architecture-svg" viewBox="0 0 420 220" role="img" aria-label="Shallow neural network"></svg>
+        <div class="architecture-body">
+          <div class="architecture-section">
+            <strong>Use it when</strong>
+            <p>The inputs already describe the problem well, and the model does not need many processing steps.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Real-world example</strong>
+            <p><b>Loan-default prediction:</b> use income, debt, credit history, and missed payments to predict whether a borrower may default.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Why it fits</strong>
+            <p>One or two hidden layers can combine those numbers, while training and prediction remain fast.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="architecture-card">
+        <div class="architecture-card-head">
+          <h3 class="architecture-name">Deep &amp; narrow</h3>
+          <span class="architecture-tag">more layers, fewer neurons</span>
+        </div>
+        <svg id="archDeepNarrowSvg" class="architecture-svg" viewBox="0 0 420 220" role="img" aria-label="Deep and narrow neural network"></svg>
+        <div class="architecture-body">
+          <div class="architecture-section">
+            <strong>Use it when</strong>
+            <p>The answer is easier to build in several steps, but each step needs only a modest number of patterns.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Real-world example</strong>
+            <p><b>Handwritten-digit recognition:</b> detect edges first, combine them into curves and loops, and then identify the digit.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Why it fits</strong>
+            <p>Depth provides the sequence of steps. Keeping the layers narrow keeps the model smaller.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="architecture-card">
+        <div class="architecture-card-head">
+          <h3 class="architecture-name">Deep &amp; wide</h3>
+          <span class="architecture-tag">more layers and more neurons</span>
+        </div>
+        <svg id="archDeepWideSvg" class="architecture-svg" viewBox="0 0 420 220" role="img" aria-label="Deep and wide neural network"></svg>
+        <div class="architecture-body">
+          <div class="architecture-section">
+            <strong>Use it when</strong>
+            <p>The problem needs many processing steps and many different patterns at each step.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Real-world example</strong>
+            <p><b>Street-scene recognition:</b> identify cars, pedestrians, traffic signs, lanes, and buildings in the same image.</p>
+          </div>
+          <div class="architecture-section">
+            <strong>Why it fits</strong>
+            <p>Depth builds edges into parts and objects. Width lets each layer track many different objects and visual patterns.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="decision-rule">
+      <strong>Simple rule:</strong> use more <b>depth</b> when the answer must be built in more steps. Use more <b>width</b> when one step must recognize more kinds of patterns. Use both only when the problem needs both.
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const overviewBadge = document.getElementById('overviewBadge');
+  const studentLine = document.getElementById('studentLine');
+  const layerTabs = document.getElementById('layerTabs');
+  const detailTitle = document.getElementById('detailTitle');
+  const detailCopy = document.getElementById('detailCopy');
+  const depthDuty = document.getElementById('depthDuty');
+  const widthDuty = document.getElementById('widthDuty');
+  const detectorGrid = document.getElementById('detectorGrid');
+  const steps = document.getElementById('steps');
+  const script1 = document.getElementById('script1');
+  const script2 = document.getElementById('script2');
+  const script3 = document.getElementById('script3');
+  const networkSvg = document.getElementById('networkSvg');
+  const compareLeftSvg = document.getElementById('compareLeftSvg');
+  const compareRightSvg = document.getElementById('compareRightSvg');
+  const depthOneSvg = document.getElementById('depthOneSvg');
+  const depthTwoSvg = document.getElementById('depthTwoSvg');
+  const archShallowSvg = document.getElementById('archShallowSvg');
+  const archDeepNarrowSvg = document.getElementById('archDeepNarrowSvg');
+  const archDeepWideSvg = document.getElementById('archDeepWideSvg');
+
+  const layerSpecs = [
+    {
+      title:'Basic geometric cues',
+      copy:'The first hidden layer is the first stage of feature extraction. Its neurons typically respond to simple local patterns such as edges, contrast changes, directions, and blob-like structures.',
+      depth:'At depth 1, the network can only learn one step of feature extraction. It is mainly detecting simple local signals, not yet composing them into richer shapes.',
+      width:'Adding width here means different neurons in this same layer can specialize in more edge directions, contrast patterns, polarities, and local variants.',
+      step:'simple edges, directions, and blobs',
+      detectors:[
+        ['Vertical edge','vline'],['Horizontal edge','hline'],['Diagonal edge','diag1'],['Opposite diagonal','diag2'],['Bright blob','blob'],['Corner starter','corner'],['Gentle curve','curve'],['Contrast blob','blob2']
+      ]
+    },
+    {
+      title:'Simple shape pieces',
+      copy:'A second hidden layer can now combine the outputs of layer 1. Instead of isolated edges, it can recognize corners, junctions, arcs, and small composite pieces.',
+      depth:'This is the key difference between depth 1 and depth 2. Layer 2 is not just “more neurons.” It uses layer 1 features as building blocks and composes them into simple shape parts.',
+      width:'More width here means more shape pieces at the same complexity: one neuron can focus on a corner, another on a T-junction, another on an arc, and so on.',
+      step:'corners, arcs, and junctions',
+      detectors:[
+        ['Corner','corner'],['T-junction','tjunction'],['Arc','arc'],['Parallel pair','parallel'],['X-shape','xshape'],['Loop fragment','loop'],['Curve pair','curvepair'],['Triangle hint','triangle']
+      ]
+    },
+    {
+      title:'Textures and motifs',
+      copy:'A third hidden layer can look across groups of shape pieces and begin to represent motifs, repeated patterns, and local textures instead of just one small part.',
+      depth:'This extra depth makes the representation more abstract. The layer is combining smaller pieces into more distributed patterns over a larger region.',
+      width:'More width here means different neurons in this same layer can specialize in more motif families: stripes, dots, checker patterns, waves, zigzags, and related textures.',
+      step:'textures, motifs, and repeated patterns',
+      detectors:[
+        ['Stripes','stripes'],['Dots','dots'],['Checker','checker'],['Waves','waves'],['Zigzag','zigzag'],['Crosshatch','crosshatch'],['Rings','rings'],['Symmetry patch','symmetry']
+      ]
+    },
+    {
+      title:'Parts and local configurations',
+      copy:'At this stage, the network is detecting meaningful parts made of several motifs: object parts, local configurations, and part templates.',
+      depth:'Depth now allows part-level composition. The network is beyond edges and textures and is starting to represent recognizable substructures.',
+      width:'More width here means different neurons in this same layer can specialize in more part templates, such as wheel-like, eye-like, roof-like, or handle-like patterns.',
+      step:'meaningful parts and local configurations',
+      detectors:[
+        ['Wheel-like part','wheel'],['Eye-like part','eye'],['Roof-like part','roof'],['Leaf-like part','leaf'],['Handle-like part','handle'],['Loop and stem','loopstem'],['Window-like part','window'],['Contour bundle','contourbundle']
+      ]
+    },
+    {
+      title:'Object-level evidence',
+      copy:'Now the network gathers several parts and begins to form stronger evidence for larger structures. These neurons are not necessarily the final decision, but they carry high-level cues.',
+      depth:'Deeper layers can aggregate many lower-level components into object-level or class-specific evidence.',
+      width:'More width here means more high-level templates and more class-specific evidence channels at the same abstraction level.',
+      step:'object-level evidence',
+      detectors:[
+        ['Face-like cue','face'],['Car-like cue','car'],['Digit-like cue','digit'],['Animal-head cue','animal'],['Tool-like cue','tool'],['Building-front cue','building'],['Flower-like cue','flower'],['Symbol-like cue','symbol']
+      ]
+    },
+    {
+      title:'High-level concepts',
+      copy:'A very deep hidden layer can represent global, task-specific concepts and decision support. It uses many earlier compositions and provides strong semantic evidence to the output layer.',
+      depth:'High depth allows global organization: high-level concepts, semantic context, and whole-structure evidence can emerge before the output layer.',
+      width:'More width here means more alternative high-level concepts, more class evidence channels, and more ways to support the final decision.',
+      step:'high-level concepts and decision support',
+      detectors:[
+        ['Global shape cue','globalshape'],['Class evidence A','classA'],['Class evidence B','classB'],['Scene layout','layout'],['Semantic cue','semantic'],['Context cue','context'],['Whole-object cue','wholeobject'],['Decision support','decision']
+      ]
+    }
+  ];
+
+  const state = { depth:2, width:4, selected:1 };
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function nodeYs(count, H){
+    if(count===1) return [H/2];
+    const span = Math.min(250, 52*(count-1));
+    const start = (H-span)/2;
+    return Array.from({length:count}, (_,i) => start + i*(span/(count-1)));
+  }
+
+
+  function miniNet(svg, depth, width, idPrefix){
+    const W = 420, H = 220, cols = depth + 2, left = 38, right = W-38, step = (right-left)/(cols-1);
+    const arr = [{type:'input',count:3,x:left}];
+    for(let i=0;i<depth;i++) arr.push({type:'hidden',count:width,x:left+step*(i+1)});
+    arr.push({type:'output',count:1,x:right});
+    let html = `<defs><filter id="${idPrefix}shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0a3157" flood-opacity=".15"/></filter></defs><rect x="8" y="8" width="404" height="204" rx="18" fill="#fbfdff" stroke="#dce7f1"/>`;
+    for(let i=0;i<arr.length-1;i++){
+      const a=arr[i], b=arr[i+1], y1s=nodeYs(a.count,H), y2s=nodeYs(b.count,H);
+      y1s.forEach(y1 => {
+        y2s.forEach(y2 => {
+          const x1=a.x+11,x2=b.x-11,c1=x1+(x2-x1)*0.46,c2=x1+(x2-x1)*0.54;
+          html += `<path d="M ${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}" fill="none" stroke="#d9e5ef" stroke-width="1.4"/>`;
+        });
+      });
+    }
+    arr.forEach(col => {
+      const ys=nodeYs(col.count,H);
+      ys.forEach(y => {
+        const fill = col.type==='input' ? '#e7f3ff' : col.type==='output' ? '#fff2c9' : '#ffffff';
+        const stroke = col.type==='input' ? '#70a7d9' : col.type==='output' ? '#d0a53d' : '#7fa4c9';
+        html += `<circle cx="${col.x}" cy="${y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2.6" filter="url(#${idPrefix}shadow)"/>`;
+      });
+    });
+    svg.innerHTML = html;
+  }
+
+  function detectorSvg(type){
+    const a = '#2f8ad9', g = '#d8a300';
+    const wrap = inner => `<svg class="detector-svg" viewBox="0 0 120 112" aria-hidden="true"><rect x="12" y="8" width="96" height="96" rx="14" fill="#fbfdff" stroke="#dce7f1"/>${inner}</svg>`;
+    const line = (x1,y1,x2,y2,color=a,w=8) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const circ = (cx,cy,r,fill='none',stroke=a,w=6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+    let inner='';
+    switch(type){
+      case 'vline': inner = line(60,18,60,94); break;
+      case 'hline': inner = line(22,56,98,56); break;
+      case 'diag1': inner = line(26,90,94,22); break;
+      case 'diag2': inner = line(26,22,94,90); break;
+      case 'blob': inner = `<circle cx="60" cy="56" r="20" fill="${a}" opacity=".82"/>`; break;
+      case 'corner': inner = `<path d="M30 86 L30 34 L82 34" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+      case 'curve': inner = `<path d="M24 78 Q56 24 94 46" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/>`; break;
+      case 'blob2': inner = `<circle cx="60" cy="56" r="20" fill="#99afc4"/><circle cx="60" cy="56" r="9" fill="#fff"/>`; break;
+      case 'tjunction': inner = `<path d="M22 36 L98 36 M60 20 L60 94" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/>`; break;
+      case 'arc': inner = `<path d="M28 82 A32 32 0 1 1 92 82" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/>`; break;
+      case 'parallel': inner = line(38,26,38,90,a,7)+line(82,26,82,90,g,7); break;
+      case 'xshape': inner = `<path d="M28 28 L92 92 M92 28 L28 92" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/>`; break;
+      case 'loop': inner = `<path d="M38 56 C38 34 82 34 82 56 C82 78 38 78 38 56 Z" fill="none" stroke="${a}" stroke-width="8"/>`; break;
+      case 'curvepair': inner = `<path d="M24 76 Q46 28 68 76 M48 76 Q70 28 92 76" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round"/>`; break;
+      case 'triangle': inner = `<path d="M60 18 L26 92 L94 92 Z" fill="none" stroke="${a}" stroke-width="7" stroke-linejoin="round"/>`; break;
+      case 'stripes': inner = Array.from({length:6},(_,i)=>line(24+i*12,24,24+i*12,90,a,7)).join(''); break;
+      case 'dots': inner = [[36,34],[58,31],[82,37],[42,58],[69,60],[84,76],[30,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${a}"/>`).join(''); break;
+      case 'checker': inner = Array.from({length:4},(_,r)=>Array.from({length:4},(_,c)=>`<rect x="${26+c*16}" y="${22+r*16}" width="16" height="16" fill="${(r+c)%2?g:a}" opacity=".82"/>`).join('')).join(''); break;
+      case 'waves': inner = `<path d="M18 44 Q30 24 42 44 T66 44 T90 44 T114 44 M18 74 Q30 54 42 74 T66 74 T90 74 T114 74" fill="none" stroke="${a}" stroke-width="6" stroke-linecap="round"/>`; break;
+      case 'zigzag': inner = `<path d="M22 82 L38 42 L54 82 L70 42 L86 82" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+      case 'crosshatch': inner = Array.from({length:5},(_,i)=>`<line x1="${22+i*16}" y1="18" x2="${22+i*16-24}" y2="94" stroke="${a}" stroke-width="4" opacity=".85"/>`).join('') + Array.from({length:5},(_,i)=>`<line x1="${22+i*16}" y1="94" x2="${22+i*16+24}" y2="18" stroke="${g}" stroke-width="4" opacity=".78"/>`).join(''); break;
+      case 'rings': inner = circ(42,42,13,'none',a,6)+circ(78,74,16,'none',g,6); break;
+      case 'symmetry': inner = `<path d="M30 82 L44 24 L58 82 L72 24 L86 82" fill="none" stroke="${a}" stroke-width="6" stroke-linecap="round"/><line x1="58" y1="18" x2="58" y2="94" stroke="#9cb0c5" stroke-width="2" stroke-dasharray="4 4"/>`; break;
+      case 'wheel': inner = circ(60,56,24,'none',a,7)+`<circle cx="60" cy="56" r="7" fill="${g}"/><path d="M60 32 L60 80 M36 56 L84 56 M43 39 L77 73 M77 39 L43 73" stroke="${a}" stroke-width="4"/>`; break;
+      case 'eye': inner = `<path d="M20 56 Q38 28 60 28 Q82 28 100 56 Q82 84 60 84 Q38 84 20 56 Z" fill="none" stroke="${a}" stroke-width="6"/><circle cx="60" cy="56" r="14" fill="${g}" opacity=".92"/><circle cx="60" cy="56" r="6" fill="#fff"/>`; break;
+      case 'roof': inner = `<path d="M22 76 L60 30 L98 76" fill="none" stroke="${a}" stroke-width="7" stroke-linejoin="round"/><rect x="35" y="76" width="50" height="14" fill="#e1ebf5" stroke="#9ab1c6"/>`; break;
+      case 'leaf': inner = `<path d="M60 18 C88 34 94 74 60 96 C26 74 32 34 60 18 Z" fill="none" stroke="${a}" stroke-width="6"/><path d="M60 24 L60 92" stroke="${g}" stroke-width="4"/>`; break;
+      case 'handle': inner = `<path d="M28 78 L28 44 Q28 24 48 24 L72 24 Q90 24 90 42 Q90 58 74 58 L48 58" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+      case 'loopstem': inner = circ(46,46,17,'none',a,7)+`<line x1="62" y1="62" x2="88" y2="90" stroke="${g}" stroke-width="7" stroke-linecap="round"/>`; break;
+      case 'window': inner = `<rect x="24" y="26" width="72" height="58" rx="5" fill="none" stroke="${a}" stroke-width="6"/><line x1="60" y1="26" x2="60" y2="84" stroke="${g}" stroke-width="5"/><line x1="24" y1="55" x2="96" y2="55" stroke="${g}" stroke-width="5"/>`; break;
+      case 'contourbundle': inner = `<path d="M24 82 Q44 28 64 82 M42 82 Q62 28 82 82 M60 82 Q80 28 100 82" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`; break;
+      case 'face': inner = circ(60,56,28,'none',a,6)+`<circle cx="48" cy="48" r="4" fill="${g}"/><circle cx="72" cy="48" r="4" fill="${g}"/><path d="M45 70 Q60 80 75 70" fill="none" stroke="${g}" stroke-width="5" stroke-linecap="round"/>`; break;
+      case 'car': inner = `<path d="M22 72 L34 52 L86 52 L98 72 Z" fill="none" stroke="${a}" stroke-width="6" stroke-linejoin="round"/><circle cx="40" cy="76" r="8" fill="${g}"/><circle cx="80" cy="76" r="8" fill="${g}"/>`; break;
+      case 'digit': inner = `<path d="M44 20 Q80 20 80 46 Q80 70 46 70 Q26 70 26 88 Q26 98 44 98 Q82 98 82 72 Q82 52 46 52 Q26 52 26 26 Q26 10 44 10 Z" fill="none" stroke="${a}" stroke-width="6"/>`; break;
+      case 'animal': inner = `<path d="M30 82 L32 44 L44 26 L56 40 L70 22 L86 44 L90 82 Z" fill="none" stroke="${a}" stroke-width="6" stroke-linejoin="round"/><circle cx="48" cy="60" r="4" fill="${g}"/><circle cx="70" cy="60" r="4" fill="${g}"/>`; break;
+      case 'tool': inner = `<path d="M24 82 L42 64 L52 74 L34 92 Z M46 60 L78 28 Q84 22 90 28 Q96 34 90 40 L58 72 Z" fill="none" stroke="${a}" stroke-width="6" stroke-linejoin="round"/>`; break;
+      case 'building': inner = `<rect x="28" y="24" width="62" height="66" fill="none" stroke="${a}" stroke-width="6"/><path d="M28 40 L90 40 M28 56 L90 56 M28 72 L90 72" stroke="${g}" stroke-width="4"/>`; break;
+      case 'flower': inner = `<circle cx="60" cy="56" r="8" fill="${g}"/><circle cx="60" cy="34" r="11" fill="none" stroke="${a}" stroke-width="5"/><circle cx="81" cy="48" r="11" fill="none" stroke="${a}" stroke-width="5"/><circle cx="73" cy="76" r="11" fill="none" stroke="${a}" stroke-width="5"/><circle cx="47" cy="76" r="11" fill="none" stroke="${a}" stroke-width="5"/><circle cx="39" cy="48" r="11" fill="none" stroke="${a}" stroke-width="5"/>`; break;
+      case 'symbol': inner = `<path d="M28 56 H92 M60 24 V88" stroke="${a}" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="56" r="22" fill="none" stroke="${g}" stroke-width="5"/>`; break;
+      case 'globalshape': inner = `<path d="M22 82 L60 22 L98 82 Z" fill="none" stroke="${a}" stroke-width="7" stroke-linejoin="round"/><path d="M40 70 H80" stroke="${g}" stroke-width="5"/>`; break;
+      case 'classA': inner = `<rect x="22" y="24" width="76" height="64" rx="12" fill="none" stroke="${a}" stroke-width="6"/><path d="M38 74 L60 34 L82 74" fill="none" stroke="${g}" stroke-width="6" stroke-linejoin="round"/>`; break;
+      case 'classB': inner = `<path d="M38 24 H68 Q92 24 92 42 Q92 54 78 60 Q96 66 96 84 Q96 100 68 100 H38 Z" fill="none" stroke="${a}" stroke-width="7"/>`; break;
+      case 'layout': inner = `<rect x="20" y="20" width="82" height="72" rx="6" fill="none" stroke="${a}" stroke-width="6"/><rect x="30" y="32" width="22" height="16" fill="${g}" opacity=".78"/><rect x="58" y="32" width="32" height="16" fill="${a}" opacity=".35"/><rect x="30" y="54" width="60" height="24" fill="${a}" opacity=".15" stroke="#97b2ca"/>`; break;
+      case 'semantic': inner = circ(60,56,32,'none',a,6)+`<path d="M42 56 L54 68 L78 44" fill="none" stroke="${g}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+      case 'context': inner = `<path d="M24 86 C30 38 92 38 96 86" fill="none" stroke="${a}" stroke-width="6"/><path d="M38 62 C46 50 74 50 82 62" fill="none" stroke="${g}" stroke-width="6"/>`; break;
+      case 'wholeobject': inner = `<path d="M24 80 L34 42 L58 24 L84 34 L96 76 L74 94 L38 92 Z" fill="none" stroke="${a}" stroke-width="6" stroke-linejoin="round"/>`; break;
+      case 'decision': inner = `<path d="M22 76 L46 56 L60 68 L94 34" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="34" r="8" fill="${g}"/>`; break;
+    }
+    return wrap(inner);
+  }
+
+  function renderTabs(){
+    layerTabs.innerHTML = '';
+    for(let i=1;i<=state.depth;i++){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'layer-tab' + (i===state.selected ? ' active' : '');
+      btn.textContent = 'Hidden layer ' + i;
+      btn.addEventListener('click', () => { state.selected = i; renderAll(); });
+      layerTabs.appendChild(btn);
+    }
+  }
+
+  function renderDetail(){
+    const spec = layerSpecs[state.selected-1];
+    detailTitle.textContent = `Hidden layer ${state.selected}: ${spec.title}`;
+    detailCopy.textContent = spec.copy;
+    depthDuty.textContent = spec.depth;
+    widthDuty.textContent = spec.width;
+    detectorGrid.innerHTML = '';
+    const cardsToShow = Math.min(state.width, 6);
+    for(let i=0;i<cardsToShow;i++){
+      const [name, glyph] = spec.detectors[i % spec.detectors.length];
+      const card = document.createElement('div');
+      card.className = 'detector';
+      card.innerHTML = `<div class="detector-head"><div class="detector-name">${esc(name)}</div></div>${detectorSvg(glyph)}<div class="detector-cap">One neuron in this layer can specialize in <b>${esc(name)}</b> while staying at the same overall complexity as the other neurons in the layer.</div>`;
+      detectorGrid.appendChild(card);
+    }
+    if(state.width > 6){
+      const card = document.createElement('div');
+      card.className = 'detector';
+      card.innerHTML = `<div class="detector-head"><div class="detector-name">More width</div></div><svg class="detector-svg" viewBox="0 0 120 112"><rect x="12" y="8" width="96" height="96" rx="14" fill="#fbfdff" stroke="#dce7f1"/><text x="60" y="58" text-anchor="middle" fill="#244560" font-size="22" font-weight="900">+${state.width-6}</text><text x="60" y="78" text-anchor="middle" fill="#6a8095" font-size="11">more detectors</text></svg><div class="detector-cap">Extra width continues to add more detectors of the same complexity level inside this selected layer.</div>`;
+      detectorGrid.appendChild(card);
+    }
+  }
+
+  function renderSteps(){
+    steps.innerHTML = '';
+    for(let i=0;i<state.depth;i++){
+      const spec = layerSpecs[i];
+      const row = document.createElement('div');
+      row.className = 'step';
+      row.innerHTML = `<div class="step-num">${i+1}</div><div><strong>Layer ${i+1}: ${esc(spec.title)}</strong><span>${esc(spec.step)}</span></div>`;
+      steps.appendChild(row);
+    }
+  }
+
+  function renderScripts(){
+    script1.textContent = 'Layer 1 learns simple local cues such as edges, directions, or blobs.';
+    script2.textContent = state.depth === 1 ? 'At depth 1, there is no second hidden stage yet, so the model stays at simple first-stage features.' : 'When we add a second hidden layer, it can combine the first layer’s outputs into corners, arcs, and simple shape pieces.';
+    script3.textContent = `With width ${state.width}, each hidden layer contains ${state.width} neurons. Each neuron can learn a different pattern, but all of them belong to the same representation stage.`;
+  }
+
+  function renderSummary(){
+    overviewBadge.textContent = '2 hidden layers · 4 neurons each';
+    studentLine.textContent = 'Depth changes the representation stage by stage. Width means several neurons can specialize in different patterns within the same hidden layer.';
+  }
+
+  function renderNetwork(){
+    const W = 1100, H = 500, left = 86, right = 1014;
+    const layers = state.depth + 2;
+    const stepX = (right-left)/(layers-1);
+    const cols = [{type:'input',label:'Input',count:3,x:left}];
+    for(let i=0;i<state.depth;i++) cols.push({type:'hidden',label:'Hidden ' + (i+1),count:state.width,x:left+stepX*(i+1),index:i+1});
+    cols.push({type:'output',label:'Output',count:1,x:right});
+
+    networkSvg.dataset.depth = state.depth;
+    let html = `<defs>
+      <linearGradient id="connGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#d0ddea"/><stop offset="100%" stop-color="#dfe8f1"/></linearGradient>
+      <filter id="nodeShadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0b3257" flood-opacity=".14"/></filter>
+      <linearGradient id="selectCol" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#fff6d9"/><stop offset="100%" stop-color="#fffdf5"/></linearGradient>
+    </defs><rect x="18" y="20" width="1064" height="460" rx="22" fill="#fbfdff" stroke="#dde7f0"/>`;
+
+    cols.forEach(col => {
+      if(col.type==='hidden' && col.index===state.selected){
+        html += `<rect x="${col.x-54}" y="56" width="108" height="360" rx="24" fill="url(#selectCol)" stroke="#e0c66d" stroke-width="2"/>`;
+      }
+    });
+
+    for(let i=0;i<cols.length-1;i++){
+      const a = cols[i], b = cols[i+1];
+      const y1s = nodeYs(a.count, H), y2s = nodeYs(b.count, H);
+      const touchesSelected = (a.type==='hidden' && a.index===state.selected) || (b.type==='hidden' && b.index===state.selected);
+      const stroke = touchesSelected ? '#9fc2dc' : 'url(#connGrad)';
+      const strokeWidth = touchesSelected ? 2.0 : 1.35;
+
+      y1s.forEach((y1, sourceIndex) => {
+        let targetIndices;
+        if(b.count===1){
+          targetIndices = [0];
+        } else if(a.count===1){
+          targetIndices = Array.from({length:b.count}, (_,k)=>k);
+        } else {
+          const center = Math.round(sourceIndex * (b.count-1) / Math.max(1,a.count-1));
+          targetIndices = [center-1, center, center+1].filter(k => k>=0 && k<b.count);
+        }
+        [...new Set(targetIndices)].forEach(targetIndex => {
+          const y2 = y2s[targetIndex];
+          const x1 = a.x + 15, x2 = b.x - 15;
+          const c1 = x1 + (x2-x1)*0.45, c2 = x1 + (x2-x1)*0.55;
+          html += `<path d="M ${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" opacity=".9"/>`;
+        });
+      });
+    }
+
+    cols.forEach(col => {
+      html += `<text x="${col.x}" y="42" text-anchor="middle" fill="#36536f" font-size="16" font-weight="900">${esc(col.label)}</text>`;
+      if(col.type==='hidden'){
+        html += `<text x="${col.x}" y="438" text-anchor="middle" fill="#70849a" font-size="13">stage ${col.index}</text>`;
+      } else if(col.type==='input') {
+        html += `<text x="${col.x}" y="438" text-anchor="middle" fill="#70849a" font-size="13">raw features</text>`;
+      } else {
+        html += `<text x="${col.x}" y="438" text-anchor="middle" fill="#70849a" font-size="13">prediction</text>`;
+      }
+      const ys = nodeYs(col.count,H);
+      ys.forEach((y,j) => {
+        const fill = col.type==='input' ? '#e8f3ff' : col.type==='output' ? '#fff2cb' : (col.type==='hidden' && col.index===state.selected ? '#f3d47d' : '#ffffff');
+        const stroke = col.type==='input' ? '#72a8d8' : col.type==='output' ? '#d2a73d' : (col.type==='hidden' && col.index===state.selected ? '#d4aa44' : '#7fa5c9');
+        html += `<g ${col.type==='hidden' ? `data-layer="${col.index}" style="cursor:pointer"` : ''}>
+          <circle cx="${col.x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="3" filter="url(#nodeShadow)"/>
+          ${col.type==='input' ? `<text x="${col.x}" y="${y+4}" text-anchor="middle" fill="#2e5378" font-size="11" font-weight="900">${['x₁','x₂','x₃'][j]||'x'}</text>` : ''}
+          ${col.type==='output' ? `<text x="${col.x}" y="${y+4}" text-anchor="middle" fill="#6c5300" font-size="12" font-weight="900">ŷ</text>` : ''}
+        </g>`;
+      });
+    });
+
+    html += `<text x="550" y="468" text-anchor="middle" fill="#72879c" font-size="14">Tap or click a hidden layer to inspect its representation.</text>`;
+    networkSvg.innerHTML = html;
+    networkSvg.querySelectorAll('[data-layer]').forEach(el => el.addEventListener('click', () => { state.selected = +el.getAttribute('data-layer'); renderAll(); }));
+  }
+
+  function renderDepthExamples(){
+    miniNet(depthOneSvg, 1, 4, 'd1_');
+    miniNet(depthTwoSvg, 2, 4, 'd2_');
+  }
+
+  function renderCompare(){
+    miniNet(compareLeftSvg, 1, 7, 'sw_');
+    miniNet(compareRightSvg, 4, 2, 'dn_');
+  }
+
+  function renderArchitectureChoices(){
+    miniNet(archShallowSvg, 1, 5, 'arch_s_');
+    miniNet(archDeepNarrowSvg, 5, 2, 'arch_dn_');
+    miniNet(archDeepWideSvg, 4, 5, 'arch_dw_');
+  }
+
+  function renderAll(){
+    if(state.selected > state.depth) state.selected = state.depth;
+    renderSummary();
+    renderTabs();
+    renderDetail();
+    renderSteps();
+    renderScripts();
+    renderNetwork();
+    renderDepthExamples();
+    renderCompare();
+    renderArchitectureChoices();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
