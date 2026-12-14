@@ -48,17 +48,11 @@ input[type=range]{width:100%;appearance:none;height:12px;border-radius:999px;bac
 @media print { .course-image-dialog { display: none !important; } }
 </style><script>/* Used by the published site and the trusted, script-sandboxed draft wrapper. */
 window.initializeCourseImagePreview = function (doc) {
-  if (!doc.querySelector('meta[name="course-image-preview"]')) return;
-  const image = doc.querySelector('.book-brand img');
-  if (!image || image.closest('button')) return;
-  const link = image.closest('a');
-  if (!link) return;
-  const button = doc.createElement('button');
-  button.type = 'button';
-  button.className = 'course-image-open';
-  button.setAttribute('aria-label', 'Enlarge class picture');
-  link.before(button);
-  button.append(image);
+  const logoEnabled = doc.querySelector('meta[name="course-image-preview"]');
+  const logo = logoEnabled && doc.querySelector('.book-brand a img');
+  const portraits = doc.querySelectorAll('.profile-grid img.profile-pic, button.staff-portrait > img');
+  if ((!logo && !portraits.length) || doc.querySelector('.course-image-dialog')) return;
+  let opener;
   const dialog = doc.createElement('dialog');
   dialog.className = 'course-image-dialog';
   dialog.setAttribute('aria-label', 'Class picture');
@@ -71,14 +65,35 @@ window.initializeCourseImagePreview = function (doc) {
   enlarged.alt = 'Enlarged class picture';
   dialog.append(close, enlarged);
   doc.body.append(dialog);
-  button.addEventListener('click', () => {
-    enlarged.src = image.currentSrc || image.src;
-    dialog.showModal();
-    close.focus();
-  });
+  function enable(image, isPortrait) {
+    const existing = image.closest('button.staff-portrait');
+    const button = existing || doc.createElement('button');
+    button.type = 'button';
+    const label = isPortrait ? image.alt || 'Profile picture' : 'Class picture';
+    button.setAttribute('aria-label', isPortrait ? 'Enlarge ' + label : 'Enlarge class picture');
+    button.setAttribute('aria-haspopup', 'dialog');
+    const target = isPortrait ? image : image.closest('a');
+    if (!existing) {
+      button.className = 'course-image-open';
+      target.before(button);
+      button.append(image);
+    }
+    button.addEventListener('click', () => {
+      opener = button;
+      enlarged.alt = label;
+      enlarged.referrerPolicy = image.referrerPolicy;
+      enlarged.src = image.currentSrc || image.src;
+      dialog.setAttribute('aria-label', label);
+      dialog.classList.toggle('course-portrait-dialog', isPortrait);
+      dialog.showModal();
+      close.focus();
+    });
+  }
+  if (logo) enable(logo, false);
+  portraits.forEach(image => enable(image, true));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => button.focus());
+  dialog.addEventListener('close', () => opener?.focus());
 };
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => window.initializeCourseImagePreview(document));
