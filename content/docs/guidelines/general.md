@@ -33,6 +33,27 @@ The [Georgia Tech Academic Honor Code](https://policylibrary.gatech.edu/student-
 
 For either project, disclose each AI tool, its purpose, and the scope of its contribution. Verify generated code, text, data, results, and references. Do not put sensitive, protected, regulated, confidential, licensed, or personally identifiable information into an AI system. Every citation must identify a real source that you reviewed and that supports the cited claim. Do not fabricate sources or results. Suspected violations are referred to the Georgia Tech Office of Student Integrity; that office determines responsibility under Institute procedures.
 
+### Prohibited devices and AI assistance during assessments
+
+During quizzes, exams, and other assessments that require independent work without AI, use only the equipment and software authorized for that assessment. **Remove and put away all unauthorized electronic devices and wearables before you begin.** Do not wear, access, or use them during the assessment, even if they are turned off, disconnected, or have AI features disabled.
+
+Examples include the following devices and tools.
+
+- **Smart glasses and headsets** such as Ray-Ban Meta, Oakley Meta, Apple Vision Pro, and Meta Quest, including smart glasses with prescription lenses.
+- **Smartwatches, fitness trackers, and smart rings** such as Apple Watch, Fitbit, Garmin watches, Oura Ring, and Galaxy Ring.
+- **Audio devices** such as AirPods, Bluetooth earbuds, headphones, and bone-conduction headsets.
+- **Recording devices and AI wearables** such as smart pens, miniature cameras, voice recorders, AI pins, and pendants.
+- **Additional devices** such as phones, tablets, second computers, and smart displays.
+- **AI assistants** such as ChatGPT, Gemini, Claude, Copilot, and AI tools built into browsers or other software, including on your testing computer.
+
+This rule also covers any other unauthorized device or tool that can communicate with an AI system, record assessment content, or send or receive assistance. Ordinary eyeglasses, required testing equipment, and devices authorized under an approved disability accommodation are permitted.
+
+### Academic integrity sanctions and grade adjustments
+
+**A grade or penalty imposed for a confirmed academic integrity violation, including a zero imposed by the Office of Student Integrity (OSI), remains in your final course grade calculation.** It cannot be excluded, replaced, forgiven, or otherwise adjusted under any discretionary course grading policy.
+
+This rule applies to every graded component of the course, including quizzes, exams, assignments, and individual or team project deliverables, regardless of the platform used.
+
 ## Accommodations and exceptional circumstances
 
 Disability accommodations require approval through the [Office of Disability Services](https://disabilityservices.gatech.edu/) and an official Faculty Notification Letter. Request that the letter be sent through the Institute process, then submit the ODS request and PDF in [ML Class Hub Accommodations](https://ml-class.cc.gatech.edu/accommodations/) for course-team verification. A student-uploaded copy alone does not grant approval.
