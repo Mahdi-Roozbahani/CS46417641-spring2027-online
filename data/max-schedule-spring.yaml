@@ -240,7 +240,9 @@
         "Q11: L19"
       ],
       "Exam": [],
-      "Project": [],
+      "Project": [
+        "Individual final interview: meet with your TA (no individual final video): Apr 5th - Apr 18th"
+      ],
       "Readings": [
         "[Neural Network Playground](https://playground.tensorflow.org/)",
         "[Initializing neural networks](https://www.deeplearning.ai/ai-notes/initialization/index.html)",
@@ -262,9 +264,7 @@
         "Q13: L21, L22"
       ],
       "Exam": [],
-      "Project": [
-        "Individual final interview: meet with your TA (no individual final video): Apr 12th - Apr 25th"
-      ],
+      "Project": [],
       "Readings": [
         "[Convolutional Neural Network Live Demo](https://cs.stanford.edu/people/karpathy/convnetjs/demo/cifar10.html)",
         "[Back Propagation in Convolutional Neural Networks](https://www.jefkine.com/general/2016/09/05/backpropagation-in-convolutional-neural-networks/)",
