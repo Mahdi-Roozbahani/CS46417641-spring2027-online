@@ -266,7 +266,7 @@
       "Exam": [],
       "Project": [],
       "Readings": [
-        "[Convolutional Neural Network Live Demo](https://poloclub.github.io/cnn-explainer/)",
+        "[Convolutional Neural Network Live Demo](https://poloclub.github.io/cnn-explainer)",
         "[Back Propagation in Convolutional Neural Networks](https://www.jefkine.com/general/2016/09/05/backpropagation-in-convolutional-neural-networks/)",
         "[Stanford CNN notes](https://cs231n.github.io/convolutional-networks/)",
         "[Decision trees](https://scikit-learn.org/stable/modules/tree.html)",
